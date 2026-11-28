@@ -1,0 +1,106 @@
+TONCHARTS DARK: ARQUIVOS E FILTROS
+
+1. ONDE COLOCAR CADA ARQUIVO
+
+Use a estrutura abaixo dentro do seu repositório:
+
+paginas/toncharts-dark.html
+assets/js/filtros-xlsx.js
+dados/anos.json
+dados/2025.xlsx
+dados/2026.xlsx
+
+Os arquivos XLSX são seus registros anuais e não estão incluídos neste pacote.
+Você pode começar com os exemplos fornecidos anteriormente e substituí-los pelos seus dados.
+
+O HTML mantém todas as referências do original, inclusive:
+../assets/js/toncharts.js
+../assets/js/grafico-evolucao.js
+https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js
+
+Mantenha toncharts.js e grafico-evolucao.js na pasta assets/js do seu projeto.
+Esses dois arquivos não vieram no anexo, portanto não estão incluídos no pacote.
+Os nove seletores distribuídos, seus valores e os atributos usados pelos scripts foram preservados.
+
+2. ONDE LINKAR A PASTA DOS DADOS
+
+No fim de paginas/toncharts-dark.html, localize:
+
+<script id="tonchartsFiltros" src="../assets/js/filtros-xlsx.js" defer data-dados="../dados/anos.json"></script>
+
+É o atributo data-dados que indica onde está a lista dos arquivos.
+Se preferir a pasta banco-de-dados, altere somente esse caminho para:
+
+data-dados="../banco-de-dados/anos.json"
+
+O caminho é relativo ao HTML. O leitor procura cada XLSX na mesma pasta do anos.json.
+O prefixo ../ sobe uma pasta: de paginas/ para a raiz do repositório.
+Se usar outra posição para o HTML, ajuste esses caminhos conforme a estrutura real.
+
+3. COMO INFORMAR OS ANOS
+
+Em dados/anos.json, mantenha os nomes exatos dos arquivos existentes:
+
+{
+  "arquivos": [
+    "2025.xlsx",
+    "2026.xlsx"
+  ]
+}
+
+Ao adicionar 2027.xlsx, acrescente "2027.xlsx" à lista. O script não precisa mudar.
+Respeite letras maiúsculas/minúsculas nos nomes. Uma pasta publicada não oferece automaticamente uma lista de seus arquivos ao leitor.
+
+4. COMO PREENCHER AS PLANILHAS
+
+Use a aba Scrobbles e a primeira linha com estas quatro colunas:
+
+artista | musica | data_hora | semana
+
+Uma linha representa uma reprodução. Ouvir a mesma música novamente gera outra linha.
+Não acrescente uma coluna de totais nem apague repetições legítimas.
+Mantenha o nome do artista e da música escrito de forma consistente.
+
+data_hora: prefira data e hora reais do Excel, exibidas como dd/mm/aaaa hh:mm:ss.
+Os horários locais da planilha são interpretados como horários de São Paulo.
+Datas em texto no formato brasileiro ou ISO também são reconhecidas pelo leitor.
+Quando um texto inclui fuso, como 2026-11-28T15:00:00Z, ele é convertido para America/Sao_Paulo.
+
+semana: preencha o identificador manual contínuo, por exemplo 808, 809, 810.
+Não é uma semana ISO e não é calculada pelo dia da semana.
+Se a semana atravessar dois anos, mantenha o mesmo número nos dois arquivos.
+O ano de data_hora determina em qual arquivo fica a reprodução.
+Os códigos antigos dos exemplos, como 2025-S52, permanecem como texto; não são convertidos silenciosamente para a sua numeração.
+
+5. O QUE O FILTRO FAZ
+
+A área "Reproduções no período" consulta os XLSX e permite:
+
+- Data inicial e final, incluindo os dois dias completos.
+- Semana opcional, combinada com as datas informadas.
+- Busca por artista ou música, sem diferenciar maiúsculas e acentos.
+- Ordem por data, artista ou música.
+- Paginação de 50 registros.
+- Totais de reproduções, artistas e músicas distintas.
+
+As músicas distintas são contadas pela combinação artista + música.
+Quando houver arquivos com erro ou linhas inválidas, o status informa que o resultado é parcial.
+Com datas preenchidas, o leitor procura os arquivos dos anos correspondentes e reutiliza os já carregados.
+
+Os cards, gráficos, pontos e certificados antigos continuam com os dados e scripts do modelo original.
+As regras de pontos, ranking e certificação não foram inventadas a partir das reproduções.
+O seletor rápido do topo pode preencher o intervalo da consulta. Os outros seletores não são sincronizados ou substituídos pelo script novo.
+Para uma integração posterior, o leitor emite o evento toncharts:filtrado com registros, resumo, filtros e o indicador parcial.
+
+6. PUBLICAÇÃO E VERIFICAÇÃO
+
+Envie os arquivos para o GitHub, preservando a estrutura de pastas, e abra a página publicada no GitHub Pages.
+Para atualizar os registros, envie novamente o XLSX do ano correspondente.
+Abrir o HTML por duplo clique não é um teste de publicação: a leitura usa requisições HTTP aos arquivos.
+
+O leitor de Excel usado é o SheetJS 0.20.3, carregado pelo endereço oficial no HTML.
+A lógica de normalização, filtragem, cache, falhas e paginação foi conferida com testes locais e dados de teste. A decodificação real pelo SheetJS e a execução completa no navegador, incluindo os scripts originais, ainda precisam ser verificadas no ambiente do site.
+
+Referências técnicas:
+https://docs.sheetjs.com/docs/getting-started/installation/standalone/
+https://docs.sheetjs.com/docs/api/parse-options/
